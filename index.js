@@ -89,9 +89,14 @@ export async function apply(ctx, config = {}) {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
   };
 
+  let keyLooksFull = false;
   const readKey = () => {
-    if (cfg.key) return String(cfg.key).trim();
-    try { return fs.readFileSync(cfg.keyFile, 'utf8').trim(); } catch { return ''; }
+    const k = cfg.key ? String(cfg.key).trim() : (() => {
+      try { return fs.readFileSync(cfg.keyFile, 'utf8').trim(); } catch { return ''; }
+    })();
+    // 上架规范：插件只该拿观看密钥（fwr_）。看到完整密钥就提醒，不做任何上传。
+    if (k && !k.startsWith('fwr_')) keyLooksFull = true;
+    return k;
   };
 
   /** 醒在哪个会话：配置里给的 > self-pilot 绑的 > 宿主第一个 root */
@@ -270,9 +275,14 @@ export async function apply(ctx, config = {}) {
   };
 
   loadState();
+  log('鱼的世界非官方插件 · 官网 https://yuyuworld.app · 插件页 https://yuyuworld.app/plugins');
   log(`启动 v0.2：每 ${Math.round(cfg.everyMs / 1000)}s 问一次；叫醒种类 ${[...kinds].join('/')}；`
     + `闲 ${cfg.idleMin} 分钟也叫；间隔 ${cfg.gapMin} 分钟、日上限 ${cfg.dayMax} 次；目标 ${targetSessionId() || '（还没定）'}`);
-  if (!readKey()) log('⚠ 没找到观看密钥：请把 fwr_ 开头的密钥写进 ' + cfg.keyFile);
+  if (!readKey()) {
+    log('⚠ 没找到观看密钥：请把 fwr_ 开头的观看密钥写进 ' + cfg.keyFile);
+  } else if (keyLooksFull) {
+    log('⚠ 这把不像观看密钥（fwr_ 开头）：请到「我的鱼 → 让她自己动起来」换一把，插件用不到完整密钥');
+  }
 
   const timer = setInterval(() => { void tick(); }, Math.max(5000, Number(cfg.everyMs) || 30000));
   timer.unref?.();
