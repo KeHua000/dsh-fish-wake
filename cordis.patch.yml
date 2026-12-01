@@ -1,0 +1,17 @@
+- insert:
+    - id: fish-wake
+      name: dsh-fish-wake
+      config:
+        everyMs: 30000
+        idleMin: 5
+        gapMin: 5
+        dayMax: 40
+        asleepQuiet: true
+        selfPilotState: /root/.dsh/self-pilot/state.json
+        watchdogs:
+          - script: /root/dtools/fish-keepalive.mjs
+            cwd: /root/dtools
+            log: /root/.dsh/fish-keepalive.log
+          - script: /root/.dsh/tools/screen-probe.mjs
+            cwd: /root/.dsh/tools
+            log: /root/.dsh/screen-mode.log

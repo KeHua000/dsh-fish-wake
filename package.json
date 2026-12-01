@@ -1,0 +1,10 @@
+{
+  "name": "dsh-fish-wake",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "鱼的世界：让她自己动起来。每 30 秒问一次世界，有事或闲太久才叫醒她，不花 token 的轮询",
+  "main": "./index.js",
+  "exports": { ".": "./index.js", "./package.json": "./package.json" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}
